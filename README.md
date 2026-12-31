@@ -1,6 +1,8 @@
 # PC Aktivite Kaydı
 
-**Muhammet Emir Erikci tarafından üretilen** Windows için kişisel PC aktivite günlüğü uygulaması.
+**Muhammet Emir Erikci tarafından üretildi.**
+
+Windows için kişisel PC aktivite günlüğü uygulaması.
 
 Windows bilgisayarınızda neler olup bittiğini sonradan görmenizi sağlar: açılan/kapanan uygulamalar,
 oturum ve kilit olayları, ön plandaki pencere başlıkları, USB/disk hareketleri ve program kurulum
@@ -193,4 +195,4 @@ pckayit/
 
 ---
 
-Muhammet Emir Erikci tarafından üretilen.
+Muhammet Emir Erikci tarafından üretildi.
