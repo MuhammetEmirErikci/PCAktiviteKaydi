@@ -1,0 +1,79 @@
+name: Windows EXE Build
+
+on:
+  push:
+    tags:
+      - "v*"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release etiketi (ör. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Kaynak kodu al
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bağımlılıkları kur
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+
+      - name: Tek EXE derle
+        run: >
+          python -m PyInstaller --noconfirm --clean --onefile --windowed
+          --name PCAktiviteKaydi
+          --icon=assets/app.ico
+          --add-data "assets;assets"
+          --add-data "pckayit/assets;pckayit/assets"
+          app.py
+
+      - name: EXE'yi doğrula
+        run: |
+          if (!(Test-Path "dist/PCAktiviteKaydi.exe")) {
+            Write-Error "dist/PCAktiviteKaydi.exe bulunamadi"
+            exit 1
+          }
+          Get-Item "dist/PCAktiviteKaydi.exe" | Select-Object Name, Length
+
+      - name: Artifact olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: PCAktiviteKaydi-windows
+          path: dist/PCAktiviteKaydi.exe
+
+      - name: Release'e yükle
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' || github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          name: PC Aktivite Kaydı ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          body: |
+            Windows için tek dosyalık **PCAktiviteKaydi.exe**.
+
+            - Python kurulumu gerekmez; EXE'ye çift tıklayarak çalıştırabilirsiniz.
+            - Tamamen çevrimdışıdır; hiçbir veriyi internet veya yerel ağa göndermez.
+            - Şifre, tuş vuruşu, pano içeriği ve ekran görüntüsü kaydedilmez.
+            - Kayıtlar `%LOCALAPPDATA%\PCAktiviteKaydi\aktivite.db` dosyasında tutulur.
+
+            Ayrıntılar için [README](https://github.com/MuhammetEmirErikci/PCAktiviteKaydi#readme) dosyasına bakın.
+          files: dist/PCAktiviteKaydi.exe
+          overwrite_files: true
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
